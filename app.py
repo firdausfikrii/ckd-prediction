@@ -8,8 +8,82 @@ import streamlit as st
 
 import ckd_core as core
 
-DISCLAIMER = ("Aplikasi ini adalah implementasi akademik, **bukan alat diagnosis medis** "
+DISCLAIMER = ("Aplikasi ini adalah implementasi akademik, <b>bukan alat diagnosis medis</b> "
               "dan bukan pengganti pemeriksaan atau konsultasi tenaga kesehatan.")
+
+CSS = """
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+html, body, .stApp, p, label, input, textarea, button, h1, h2, h3, h4, li, td, th, [data-testid="stMetricValue"],
+[data-baseweb="select"] div { font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif; }
+.stApp { background: #F4F8F9; }
+#MainMenu, footer { visibility: hidden; }
+.block-container { max-width: 1080px; padding-top: 2rem; padding-bottom: 3rem; }
+
+section[data-testid="stSidebar"] { background: #FFFFFF; border-right: 1px solid #E1EAED; }
+.brand { display:flex; align-items:center; gap:10px; margin: 4px 0 18px; }
+.brand .logo { width:38px; height:38px; border-radius:11px; background:linear-gradient(135deg,#0F6E78,#1FA3A8);
+  display:flex; align-items:center; justify-content:center; font-size:20px; }
+.brand b { font-size:17px; color:#0E3B43; display:block; line-height:1.1; }
+.brand span { font-size:12px; color:#6B7F87; }
+section[data-testid="stSidebar"] [role="radiogroup"] label { padding: 9px 12px; border-radius: 10px; width: 100%; }
+section[data-testid="stSidebar"] [role="radiogroup"] label:hover { background: #EAF3F4; }
+section[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) { background: #DDEEF0; }
+section[data-testid="stSidebar"] [role="radiogroup"] label > div:first-child { display: none; }
+section[data-testid="stSidebar"] [role="radiogroup"] p { font-weight: 600; color: #0E3B43; }
+
+.hero { background: linear-gradient(120deg, #0E3B43 0%, #0F6E78 70%, #1B8F95 100%); color: #fff;
+  border-radius: 22px; padding: 34px 38px; margin-bottom: 22px; }
+.hero h1 { color:#fff; font-size: 2.1rem; font-weight: 800; margin: 0 0 8px; padding: 0; letter-spacing: -0.5px; }
+.hero p { color: #D4ECEE; font-size: 1.02rem; margin: 0; max-width: 640px; line-height: 1.6; }
+.chips { margin-top: 18px; display:flex; flex-wrap:wrap; gap:8px; }
+.chip { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25); color:#fff;
+  padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; }
+.hero.small { padding: 22px 30px; }
+.hero.small h1 { font-size: 1.6rem; margin-bottom: 4px; }
+
+.notice { background:#FFF7E6; border:1px solid #F3DDAA; color:#6B4E0A; border-radius:14px;
+  padding: 12px 16px; font-size: 13.5px; margin: 0 0 20px; line-height: 1.55; }
+.section-title { font-size: 1.15rem; font-weight: 700; color:#0E3B43; margin: 26px 0 4px; }
+.section-sub { color:#6B7F87; font-size: 13.5px; margin: 0 0 12px; }
+
+.feature { background:#fff; border:1px solid #E1EAED; border-radius:16px; padding:18px 20px; height:100%;
+  box-shadow: 0 1px 2px rgba(14,59,67,.04); }
+.feature .ico { font-size: 22px; width:42px; height:42px; border-radius:12px; background:#E3F1F2;
+  display:flex; align-items:center; justify-content:center; margin-bottom:10px; }
+.feature b { color:#0E3B43; font-size:15px; }
+.feature p { color:#5B6F77; font-size:13.5px; margin:4px 0 0; line-height:1.5; }
+
+[data-testid="stMetric"] { background:#fff; border:1px solid #E1EAED; border-radius:16px; padding:16px 18px;
+  box-shadow: 0 1px 2px rgba(14,59,67,.04); }
+[data-testid="stMetricLabel"] p { color:#6B7F87; font-size: 13px; font-weight:600; }
+[data-testid="stMetricValue"] { color:#0F6E78; font-weight:800; }
+
+[data-testid="stVerticalBlockBorderWrapper"] { background:#fff; border-radius:16px !important; border-color:#E1EAED !important; }
+.grp { font-weight:700; color:#0E3B43; font-size:15px; margin-bottom:2px; }
+.code { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; color:#8AA0A8; }
+
+.stButton > button, .stDownloadButton > button { border-radius: 12px; font-weight: 700; padding: 0.6rem 1.4rem; border:1px solid #CFE0E4; }
+.stButton > button[kind="primary"] { background:#0F6E78; border-color:#0F6E78; color:#fff; }
+.stButton > button[kind="primary"]:hover { background:#0C5B64; border-color:#0C5B64; }
+.stButton > button[kind="primary"]:disabled { background:#B9D3D7; border-color:#B9D3D7; color:#fff; }
+
+.result { border-radius: 22px; padding: 28px 32px; margin: 14px 0 8px; color:#fff; }
+.result.ckd { background: linear-gradient(120deg, #9A3B26, #D9644A); }
+.result.not { background: linear-gradient(120deg, #0E3B43, #1B8F95); }
+.result small { opacity:.85; font-weight:600; letter-spacing:.4px; text-transform:uppercase; font-size:12px; }
+.result h2 { color:#fff; font-size: 2.6rem; font-weight:800; margin: 4px 0 14px; padding:0; }
+.bar { background: rgba(255,255,255,.25); border-radius: 999px; height: 10px; margin: 4px 0 12px; overflow:hidden; }
+.bar > div { background:#fff; height:100%; border-radius:999px; }
+.result .row { display:flex; justify-content:space-between; font-size:14px; font-weight:600; }
+.explain { background:#fff; border:1px solid #E1EAED; border-radius:14px; padding:14px 18px; color:#3E525A;
+  font-size:13.5px; line-height:1.6; margin-top:12px; }
+
+[data-testid="stDataFrame"] { border-radius: 14px; overflow: hidden; border:1px solid #E1EAED; }
+[data-testid="stFileUploader"] section { border-radius: 14px; background:#fff; border: 1.5px dashed #9CC3C8; }
+.foot { text-align:center; color:#8AA0A8; font-size:12px; margin-top: 36px; }
+</style>
+"""
 
 
 @st.cache_resource(show_spinner=False)
@@ -22,6 +96,21 @@ def try_artifacts():
         return (*get_artifacts(), None)
     except core.InputError as exc:
         return None, None, exc.messages[0]
+
+
+def hero(title, text, chips=(), small=False):
+    badges = "".join(f"<span class='chip'>{c}</span>" for c in chips)
+    st.markdown(f"<div class='hero{' small' if small else ''}'><h1>{title}</h1><p>{text}</p>"
+                f"<div class='chips'>{badges}</div></div>", unsafe_allow_html=True)
+
+
+def notice():
+    st.markdown(f"<div class='notice'>⚠️ {DISCLAIMER}</div>", unsafe_allow_html=True)
+
+
+def section(title, sub=""):
+    st.markdown(f"<div class='section-title'>{title}</div>"
+                + (f"<div class='section-sub'>{sub}</div>" if sub else ""), unsafe_allow_html=True)
 
 
 def show_errors(messages, limit=20):
@@ -40,57 +129,91 @@ def show_metrics(metrics):
 
 
 def explain_results():
-    st.info(
-        "**Cara membaca hasil.** 'CKD' atau 'Not CKD' adalah kelas yang dipilih model "
-        "berdasarkan pola pada data latih. Probabilitas pada Decision Tree adalah proporsi "
-        "kelas data latih di ujung cabang yang sama, sehingga nilai 100% **bukan** berarti "
-        "pasti. Model dilatih pada data yang terbatas (320 baris) dan dapat salah.\n\n"
-        + DISCLAIMER)
+    st.markdown(
+        "<div class='explain'><b>Cara membaca hasil.</b> 'CKD' atau 'Not CKD' adalah kelas yang dipilih "
+        "model berdasarkan pola pada data latih. Probabilitas pada Decision Tree adalah proporsi kelas "
+        "data latih di ujung cabang yang sama, sehingga nilai 100% <b>bukan</b> berarti pasti. Model "
+        "dilatih pada data terbatas (320 baris) dan dapat salah.<br><br>" + DISCLAIMER + "</div>",
+        unsafe_allow_html=True)
+
+
+def result_card(label, p_ckd, p_not):
+    kind = "ckd" if label == "CKD" else "not"
+    st.markdown(
+        f"<div class='result {kind}'><small>Hasil prediksi model</small><h2>{label}</h2>"
+        f"<div class='row'><span>Probabilitas CKD</span><span>{p_ckd:.1%}</span></div>"
+        f"<div class='bar'><div style='width:{p_ckd * 100:.1f}%'></div></div>"
+        f"<div class='row'><span>Probabilitas Not CKD</span><span>{p_not:.1%}</span></div>"
+        f"<div class='bar'><div style='width:{p_not * 100:.1f}%'></div></div></div>",
+        unsafe_allow_html=True)
+
+
+def feature_card(icon, title, text):
+    return (f"<div class='feature'><div class='ico'>{icon}</div><b>{title}</b><p>{text}</p></div>")
 
 
 def page_home():
-    st.title("CKD Prediction")
-    st.write("Demonstrasi klasifikasi biner Chronic Kidney Disease (penyakit ginjal kronis) "
-             "dengan **Decision Tree Classifier** (supervised learning).")
-    st.warning(DISCLAIMER)
+    hero("CKD Prediction",
+         "Demonstrasi klasifikasi Chronic Kidney Disease (penyakit ginjal kronis) dengan "
+         "Decision Tree Classifier, sebuah metode supervised learning.",
+         ["Decision Tree", "Binary classification", "24 variabel input", "Proyek akademik"])
+    notice()
+    a, b, c = st.columns(3)
+    a.markdown(feature_card("✍️", "Input manual", "Isi 24 variabel pemeriksaan lewat formulir, lalu lihat hasil dan probabilitas."), unsafe_allow_html=True)
+    b.markdown(feature_card("📄", "Unggah CSV", "Prediksi banyak baris sekaligus, dengan validasi kolom dan unduhan hasil."), unsafe_allow_html=True)
+    c.markdown(feature_card("📊", "Transparan", "Parameter model, metrik, dan confusion matrix ditampilkan apa adanya."), unsafe_allow_html=True)
+
     _, metadata, problem = try_artifacts()
-    st.subheader("Ringkasan dataset")
+    section("Ringkasan dataset")
     cols = st.columns(4)
     cols[0].metric("Jumlah data", "400")
     cols[1].metric("Variabel asli", "24")
     cols[2].metric("Fitur setelah encoding", "34")
     cols[3].metric("Training / testing", "320 / 80")
     st.caption("Target 'class': 1 = CKD (250 data), 0 = Not CKD (150 data).")
-    st.subheader("Metrik evaluasi eksperimen")
+    section("Metrik evaluasi eksperimen")
     show_metrics(metadata["metrics"] if metadata else core.NOTEBOOK_RESULT)
     if problem:
         st.error(f"Model belum siap digunakan. {problem}")
         st.caption("Angka di atas berasal dari notebook eksperimen.")
 
 
+GROUPS_NUM = [
+    ("Data umum", ["age", "bp"]),
+    ("Pemeriksaan urine", ["sg", "al", "su"]),
+    ("Kimia darah", ["bgr", "bu", "sc", "sod", "pot"]),
+    ("Hematologi", ["hemo", "pcv", "wbcc", "rbcc"]),
+]
+GROUPS_CAT = [
+    ("Mikroskopis urine", ["rbc", "pc", "pcc", "ba"]),
+    ("Riwayat dan gejala", ["htn", "dm", "cad", "appet", "pe", "ane"]),
+]
+
+
 def render_manual(model):
-    st.caption("Semua 24 isian wajib. Gunakan data tanpa identitas pribadi. "
-               "Aplikasi tidak menyimpan isian ke file.")
     version = st.session_state.setdefault("form_version", 0)
     values = {}
-    st.subheader("Data numerik")
-    columns = st.columns(2)
-    for i, (col, (label, unit, low, high, integer, _)) in enumerate(core.NUMERIC.items()):
-        values[col] = columns[i % 2].number_input(
-            f"{label} ({unit})", value=None, step=1.0 if integer else 0.005 if col == "sg" else 0.1, format="%g",
-            placeholder="Belum diisi", key=f"{col}_{version}",
-            help=f"Kolom dataset: {col}. Batas input {low:g} - {high:g}.")
-        columns[i % 2].caption(f"`{col}`")
-    st.subheader("Data kategorikal")
-    columns = st.columns(2)
-    for i, (col, (label, cats)) in enumerate(core.CATEGORICAL.items()):
-        values[col] = columns[i % 2].selectbox(
-            label, cats, index=None, placeholder="Pilih...", key=f"{col}_{version}")
-        columns[i % 2].caption(f"`{col}`")
 
-    if st.button("Kosongkan formulir"):
-        st.session_state["form_version"] = version + 1
-        st.rerun()
+    def field(col, target):
+        if col in core.NUMERIC:
+            label, unit, low, high, integer, _ = core.NUMERIC[col]
+            values[col] = target.number_input(
+                f"{label} ({unit})", value=None, step=1.0 if integer else 0.005 if col == "sg" else 0.1,
+                format="%g", placeholder="Belum diisi", key=f"{col}_{version}",
+                help=f"Kolom dataset: {col}. Batas input {low:g} - {high:g}.")
+        else:
+            label, cats = core.CATEGORICAL[col]
+            values[col] = target.selectbox(label, cats, index=None, placeholder="Pilih...",
+                                           key=f"{col}_{version}", help=f"Kolom dataset: {col}.")
+        target.markdown(f"<span class='code'>{col}</span>", unsafe_allow_html=True)
+
+    section("Formulir data", "Semua 24 isian wajib. Gunakan data tanpa identitas pribadi. Aplikasi tidak menyimpan isian.")
+    for title, cols_ in GROUPS_NUM + GROUPS_CAT:
+        with st.container(border=True):
+            st.markdown(f"<div class='grp'>{title}</div>", unsafe_allow_html=True)
+            grid = st.columns(4 if len(cols_) == 4 else 3)
+            for i, col in enumerate(cols_):
+                field(col, grid[i % len(grid)])
 
     empty = [c for c in core.RAW_COLUMNS if values[c] is None]
     problems = []
@@ -102,16 +225,19 @@ def render_manual(model):
                 problems.extend(exc.messages)
     if problems:
         show_errors(problems)
-    if empty:
-        st.info(f"{len(empty)} isian belum diisi: {', '.join(empty)}.")
 
-    st.subheader("Ringkasan input")
-    st.dataframe(pd.DataFrame({
-        "Variabel": core.RAW_COLUMNS,
-        "Keterangan": [(core.NUMERIC.get(c) or core.CATEGORICAL[c])[0] for c in core.RAW_COLUMNS],
-        "Nilai": ["(kosong)" if values[c] is None else
-                  f"{values[c]:g}" if c in core.NUMERIC else values[c] for c in core.RAW_COLUMNS],
-    }), hide_index=True)
+    filled = len(core.RAW_COLUMNS) - len(empty)
+    section("Ringkasan input")
+    st.progress(filled / len(core.RAW_COLUMNS), text=f"{filled} dari 24 isian terisi")
+    if empty:
+        st.caption(f"Belum diisi: {', '.join(empty)}.")
+    with st.expander("Lihat tabel ringkasan", expanded=False):
+        st.dataframe(pd.DataFrame({
+            "Variabel": core.RAW_COLUMNS,
+            "Keterangan": [(core.NUMERIC.get(c) or core.CATEGORICAL[c])[0] for c in core.RAW_COLUMNS],
+            "Nilai": ["(kosong)" if values[c] is None else
+                      f"{values[c]:g}" if c in core.NUMERIC else values[c] for c in core.RAW_COLUMNS],
+        }), hide_index=True)
 
     outside = [c for c, spec in core.NUMERIC.items()
                if values[c] is not None and not spec[5][0] <= values[c] <= spec[5][1]]
@@ -120,30 +246,32 @@ def render_manual(model):
                    "sehingga hasil model lebih tidak dapat diandalkan.")
 
     ready = not empty and not problems
-    # Hasil hanya ditampilkan selama input tidak berubah sejak tombol ditekan
     snapshot = tuple(values[c] for c in core.RAW_COLUMNS)
-    if st.button("Prediksi", type="primary", disabled=not ready):
+    left, right, _ = st.columns([1, 1, 3])
+    pressed = left.button("Prediksi", type="primary", disabled=not ready)
+    if right.button("Kosongkan"):
+        st.session_state["form_version"] = version + 1
+        st.session_state.pop("predicted_for", None)
+        st.rerun()
+    if pressed:
         st.session_state["predicted_for"] = snapshot
     if ready and st.session_state.get("predicted_for") == snapshot:
         raw, _ = core.validate_records([values])
         result = core.predict(model, core.encode(raw)).iloc[0]
-        st.subheader("Hasil prediksi")
-        st.markdown(f"## {result['Prediksi']}")
-        left, right = st.columns(2)
-        left.metric("Probabilitas model: CKD", f"{result['Probabilitas CKD']:.1%}")
-        right.metric("Probabilitas model: Not CKD", f"{result['Probabilitas Not CKD']:.1%}")
+        result_card(result["Prediksi"], result["Probabilitas CKD"], result["Probabilitas Not CKD"])
         explain_results()
 
 
 def render_csv(model, metadata):
-    st.markdown(
-        "Unggah CSV (pemisah koma, desimal titik) dengan salah satu format:\n"
-        "1. **24 variabel asli**: " + ", ".join(f"`{c}`" for c in core.RAW_COLUMNS) + "\n"
-        "2. **34 fitur hasil encoding**, seperti `ckd_prepared_data.csv`.\n\n"
-        "Urutan kolom bebas karena akan disusun ulang sesuai urutan training. "
-        "Kolom `class` dan kolom tambahan tidak dipakai. Jangan sertakan identitas pribadi.")
-    template = ",".join(core.RAW_COLUMNS) + "\n"
-    st.download_button("Unduh template CSV (tanpa data)", template, "template_input.csv", "text/csv")
+    section("Unggah file CSV", "Pemisah koma, desimal titik. Urutan kolom bebas, akan disusun ulang sesuai training.")
+    with st.container(border=True):
+        st.markdown(
+            "Dua format diterima:\n"
+            "1. **24 variabel asli**: " + ", ".join(f"`{c}`" for c in core.RAW_COLUMNS) + "\n"
+            "2. **34 fitur hasil encoding**, seperti `ckd_prepared_data.csv`.\n\n"
+            "Kolom `class` dan kolom tambahan tidak dipakai. Jangan sertakan identitas pribadi.")
+        template = ",".join(core.RAW_COLUMNS) + "\n"
+        st.download_button("Unduh template CSV (tanpa data)", template, "template_input.csv", "text/csv")
 
     upload = st.file_uploader("Pilih file CSV", type=["csv"])
     allow_impute = st.checkbox(
@@ -181,10 +309,11 @@ def render_csv(model, metadata):
         notes[int(row.split()[1])].append(detail)
     result["Catatan pengisian"] = [" ".join(notes[i]) for i in result["Baris"]]
 
-    st.subheader("Hasil prediksi")
-    left, right = st.columns(2)
+    section("Hasil prediksi")
+    left, right, total = st.columns(3)
     left.metric("Diprediksi CKD", int((result["Prediksi"] == "CKD").sum()))
     right.metric("Diprediksi Not CKD", int((result["Prediksi"] == "Not CKD").sum()))
+    total.metric("Total baris", len(result))
     st.dataframe(result, hide_index=True)
     st.download_button("Unduh hasil (CSV)", result.to_csv(index=False).encode("utf-8"),
                        "hasil_prediksi_ckd.csv", "text/csv")
@@ -192,8 +321,8 @@ def render_csv(model, metadata):
 
 
 def page_predict():
-    st.title("Prediksi")
-    st.warning(DISCLAIMER)
+    hero("Prediksi", "Masukkan data pemeriksaan secara manual atau unggah file CSV.", small=True)
+    notice()
     model, metadata, problem = try_artifacts()
     if problem:
         st.error(f"Model belum siap digunakan. {problem}")
@@ -208,21 +337,21 @@ def page_predict():
 
 
 def page_info():
-    st.title("Informasi Model")
+    hero("Informasi Model", "Algoritma, parameter, dan hasil evaluasi eksperimen.", small=True)
     _, metadata, problem = try_artifacts()
-    st.write("Algoritma: **Decision Tree Classifier** (scikit-learn).")
+    section("Algoritma dan parameter", "Decision Tree Classifier (scikit-learn)")
     st.table(pd.DataFrame({"Parameter": list(core.MODEL_PARAMS),
                            "Nilai": [str(v) for v in core.MODEL_PARAMS.values()]}))
     metrics = metadata["metrics"] if metadata else core.NOTEBOOK_RESULT
-    st.subheader("Evaluasi eksperimen (data testing)")
+    section("Evaluasi eksperimen (data testing)")
     show_metrics(metrics)
-    st.subheader("Confusion matrix")
+    section("Confusion matrix")
     st.table(pd.DataFrame(metrics["confusion_matrix"],
                           index=["Aktual Not CKD", "Aktual CKD"],
                           columns=["Prediksi Not CKD", "Prediksi CKD"]))
     (tn, fp), (fn, tp) = metrics["confusion_matrix"]
     st.caption(f"TN={tn}, FP={fp}, FN={fn}, TP={tp}.")
-    st.subheader("Keterbatasan")
+    section("Keterbatasan")
     st.markdown(
         "- Metrik di atas **tidak** mengukur kebenaran prediksi untuk data baru yang Anda masukkan.\n"
         "- Data testing hanya 80 baris dan berasal dari dataset yang sama dengan data latih.\n"
@@ -237,15 +366,21 @@ def page_info():
 
 
 def main():
-    st.set_page_config(page_title="CKD Prediction", page_icon="🩺", layout="centered")
+    st.set_page_config(page_title="CKD Prediction", page_icon="🩺", layout="wide")
+    st.markdown(CSS, unsafe_allow_html=True)
     pages = {"Beranda": page_home, "Prediksi": page_predict, "Informasi Model": page_info}
-    choice = st.sidebar.radio("Navigasi", list(pages))
-    st.sidebar.caption("Proyek akademik. Bukan diagnosis medis.")
+    with st.sidebar:
+        st.markdown("<div class='brand'><div class='logo'>🩺</div><div><b>CKD Prediction</b>"
+                    "<span>Decision Tree Classifier</span></div></div>", unsafe_allow_html=True)
+        choice = st.radio("Navigasi", list(pages), label_visibility="collapsed")
+        st.caption("Proyek akademik. Bukan diagnosis medis.")
     try:
         pages[choice]()
     except Exception:  # detail hanya ke log server, bukan ke pengguna
         logging.exception("Kesalahan aplikasi")
         st.error("Terjadi kesalahan saat memproses. Muat ulang halaman atau periksa data Anda.")
+    st.markdown("<div class='foot'>CKD Prediction · proyek Machine Learning · bukan alat diagnosis medis</div>",
+                unsafe_allow_html=True)
 
 
 main()

@@ -314,7 +314,7 @@ GROUPS_CAT = [
 ]
 
 
-def render_manual(model):
+def render_manual(model, metadata):
     version = st.session_state.setdefault("form_version", 0)
     values = {}
 
@@ -337,17 +337,18 @@ def render_manual(model):
     main_cols = [c for c in core.RAW_COLUMNS if c in used]
     extra_cols = [c for c in core.RAW_COLUMNS if c not in used]
 
-    section("Formulir data", "Semua 24 isian wajib. Gunakan data tanpa identitas pribadi. Aplikasi tidak menyimpan isian.")
+    section("Formulir data", f"{len(main_cols)} isian utama wajib diisi. Isian tambahan boleh dikosongkan. Gunakan data tanpa identitas pribadi. Aplikasi tidak menyimpan isian.")
     with st.container(border=True):
         st.markdown(f"<div class='grp'>Isian utama ({len(main_cols)}) - dipakai oleh pohon keputusan</div>",
                     unsafe_allow_html=True)
         grid = st.columns(4)
         for i, col in enumerate(main_cols):
             field(col, grid[i % 4])
-    with st.expander(f"Isian tambahan ({len(extra_cols)}) - tidak memengaruhi hasil model ini, tetapi tetap wajib diisi",
+    with st.expander(f"Isian tambahan ({len(extra_cols)}) - opsional, tidak memengaruhi hasil model ini",
                      expanded=False):
         st.caption("Variabel ini ada di dataset dan skema training, tetapi tidak dipakai oleh pohon pada model "
-                   "yang sekarang. Nilainya tidak diubah atau diisi otomatis oleh aplikasi.")
+                   "yang sekarang, sehingga boleh dikosongkan. Isian yang kosong diisi median/modus data eksperimen "
+                   "(ditampilkan di bawah) hanya agar bentuk input sesuai skema training. Hasil prediksi tidak berubah.")
         for title, cols_ in GROUPS_NUM + GROUPS_CAT:
             sub = [c for c in cols_ if c in extra_cols]
             if not sub:
@@ -357,7 +358,8 @@ def render_manual(model):
             for i, col in enumerate(sub):
                 field(col, grid[i % len(grid)])
 
-    empty = [c for c in core.RAW_COLUMNS if values[c] is None]
+    empty = [c for c in main_cols if values[c] is None]
+    skipped = [c for c in extra_cols if values[c] is None]
     problems = []
     for col in core.RAW_COLUMNS:
         if values[col] is not None:
@@ -368,16 +370,20 @@ def render_manual(model):
     if problems:
         show_errors(problems)
 
-    filled = len(core.RAW_COLUMNS) - len(empty)
+    filled_main = len(main_cols) - len(empty)
     section("Ringkasan input")
-    st.progress(filled / len(core.RAW_COLUMNS), text=f"{filled} dari 24 isian terisi")
+    st.progress(filled_main / len(main_cols), text=f"{filled_main} dari {len(main_cols)} isian utama terisi")
     if empty:
-        st.caption(f"Belum diisi: {', '.join(empty)}.")
+        st.caption(f"Isian utama yang belum diisi: {', '.join(empty)}.")
+    if skipped:
+        st.caption(f"{len(skipped)} isian tambahan dikosongkan: akan diisi median/modus data eksperimen "
+                   f"({', '.join(skipped)}). Tidak memengaruhi hasil model ini.")
     with st.expander("Lihat tabel ringkasan", expanded=False):
         st.dataframe(pd.DataFrame({
             "Variabel": core.RAW_COLUMNS,
             "Keterangan": [(core.NUMERIC.get(c) or core.CATEGORICAL[c])[0] for c in core.RAW_COLUMNS],
-            "Nilai": ["(kosong)" if values[c] is None else
+            "Nilai": ["(kosong, diisi otomatis)" if values[c] is None and c in extra_cols
+                      else "(kosong)" if values[c] is None else
                       f"{values[c]:g}" if c in core.NUMERIC else values[c] for c in core.RAW_COLUMNS],
         }), hide_index=True)
 
@@ -398,7 +404,7 @@ def render_manual(model):
     if pressed:
         st.session_state["predicted_for"] = snapshot
     if ready and st.session_state.get("predicted_for") == snapshot:
-        raw, _ = core.validate_records([values])
+        raw, _ = core.validate_records([values], metadata["imputation"] if skipped else None)
         result = core.predict(model, core.encode(raw)).iloc[0]
         result_card(result["Prediksi"], result["Probabilitas CKD"], result["Probabilitas Not CKD"])
         explain_results()
@@ -473,7 +479,7 @@ def page_predict():
         st.warning("Model ini hasil training yang TIDAK identik dengan eksperimen di notebook.")
     mode = st.radio("Cara memasukkan data", ["Input Manual", "Unggah CSV"], horizontal=True)
     if mode == "Input Manual":
-        render_manual(model)
+        render_manual(model, metadata)
     else:
         render_csv(model, metadata)
 

@@ -331,12 +331,30 @@ def render_manual(model):
                                            key=f"{col}_{version}", help=f"Kolom dataset: {col}.")
         target.markdown(f"<span class='code'>{col}</span>", unsafe_allow_html=True)
 
+    importances = getattr(model, "feature_importances_", None)
+    used = {name.split("_")[0] for name, imp in zip(core.FEATURE_COLUMNS, importances) if imp > 0} \
+        if importances is not None else set(core.RAW_COLUMNS)
+    main_cols = [c for c in core.RAW_COLUMNS if c in used]
+    extra_cols = [c for c in core.RAW_COLUMNS if c not in used]
+
     section("Formulir data", "Semua 24 isian wajib. Gunakan data tanpa identitas pribadi. Aplikasi tidak menyimpan isian.")
-    for title, cols_ in GROUPS_NUM + GROUPS_CAT:
-        with st.container(border=True):
+    with st.container(border=True):
+        st.markdown(f"<div class='grp'>Isian utama ({len(main_cols)}) - dipakai oleh pohon keputusan</div>",
+                    unsafe_allow_html=True)
+        grid = st.columns(4)
+        for i, col in enumerate(main_cols):
+            field(col, grid[i % 4])
+    with st.expander(f"Isian tambahan ({len(extra_cols)}) - tidak memengaruhi hasil model ini, tetapi tetap wajib diisi",
+                     expanded=False):
+        st.caption("Variabel ini ada di dataset dan skema training, tetapi tidak dipakai oleh pohon pada model "
+                   "yang sekarang. Nilainya tidak diubah atau diisi otomatis oleh aplikasi.")
+        for title, cols_ in GROUPS_NUM + GROUPS_CAT:
+            sub = [c for c in cols_ if c in extra_cols]
+            if not sub:
+                continue
             st.markdown(f"<div class='grp'>{title}</div>", unsafe_allow_html=True)
-            grid = st.columns(4 if len(cols_) == 4 else 3)
-            for i, col in enumerate(cols_):
+            grid = st.columns(4 if len(sub) == 4 else 3)
+            for i, col in enumerate(sub):
                 field(col, grid[i % len(grid)])
 
     empty = [c for c in core.RAW_COLUMNS if values[c] is None]
